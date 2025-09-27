@@ -1,0 +1,8 @@
+{
+  "projects": {
+    "prod": "tnmc-xxxxx",
+    "default": "tnmc-xxxxx"
+  },
+  "targets": {},
+  "etags": {}
+}

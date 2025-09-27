@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en" class="transition-colors duration-500">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Your Enquiry List</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&family=Open+Sans&display=swap"
+        rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Open Sans', sans-serif;
+            background-color: #0A0A0A;
+            color: #f5f5f5;
+            overflow-x: hidden;
+        }
+
+        h1,
+        h2,
+        h3 {
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .gold-text {
+            color: #D4AF37;
+        }
+
+        .hover-card {
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+        }
+
+        .hover-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.3);
+        }
+
+        #bgCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(#0a0a0a, #000);
+            pointer-events: none;
+        }
+
+        main,
+        header {
+            position: relative;
+            z-index: 10;
+        }
+    </style>
+</head>
+
+<body class="bg-[#0A0A0A] text-white min-h-screen font-sans">
+    <!-- Background Canvas -->
+    <canvas id="bgCanvas"></canvas>
+
+    <!-- Header with site-themed yellow background -->
+<header
+    class="flex items-center justify-between px-6 py-4 bg-[#1a1a1a] border-b border-[#ccad43] shadow-md relative z-10">
+    <h1 class="text-xl sm:text-2xl font-bold text-[#ccad43] tracking-wide">📝 Your Enquiry List</h1>
+    <a href="marketplace.html" class="text-sm sm:text-base text-white hover:text-[#ccad43] transition font-medium">
+        ← Back to Marketplace
+    </a>
+</header>
+
+    <!-- Enquiry Section -->
+    <main class="max-w-4xl mx-auto px-4 py-10">
+        <div id="enquiryList" class="space-y-4"></div>
+
+        <!-- WhatsApp Button -->
+        <div class="text-center mt-10">
+            <button id="sendEnquiryBtn"
+                class="bg-[#D4AF37] hover:bg-[#FFD700] text-black px-8 py-4 text-lg font-semibold rounded-lg shadow-lg transition duration-300">
+                📤 Send Bulk Enquiry
+            </button>
+        </div>
+    </main>
+
+    <!-- Enquiry JS -->
+    <script>
+        const user = JSON.parse(localStorage.getItem('user'));
+        const uid = user?.uid || "guest";
+        let enquiryList = JSON.parse(localStorage.getItem("cart")) || [];
+
+
+        const container = document.getElementById('enquiryList');
+
+        function renderList() {
+            if (enquiryList.length === 0) {
+                container.innerHTML = '<p class="text-center text-gray-600 text-lg">No products in enquiry list.</p>';
+                return;
+            }
+
+            container.innerHTML = enquiryList.map((product, index) => `
+                <div class="hover-card flex justify-between items-center bg-[#1A1A1A] border border-[#333] text-white shadow-sm p-4 rounded-lg transition">
+                    <span class="font-medium">${product.name}</span>
+                    <button onclick="removeItem(${index})" class="text-red-500 hover:text-red-300 text-lg font-bold">✕</button>
+                </div>
+            `).join('');
+        }
+
+        function removeItem(index) {
+            enquiryList.splice(index, 1);
+            localStorage.setItem(`cart_${uid}`, JSON.stringify(enquiryList));
+            renderList();
+        }
+
+        document.getElementById('sendEnquiryBtn').addEventListener('click', () => {
+            if (enquiryList.length === 0) return;
+            const message = `Hello, I'm interested in the following products:\n\n${enquiryList.map((item, i) => `${i + 1}. ${item.name}`).join('\n')}`;
+            const whatsappURL = `https://wa.me/xxxxxxxxxx?text=${encodeURIComponent(message)}`;
+            window.open(whatsappURL, '_blank');
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderList();
+        });
+    </script>
+
+    <!-- GSAP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+    <!-- Particle Background -->
+    <script>
+        const canvas = document.getElementById("bgCanvas");
+        const ctx = canvas.getContext("2d");
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        window.addEventListener("resize", resizeCanvas);
+        resizeCanvas();
+
+        const particles = Array.from({ length: 70 }, () => ({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            r: Math.random() * 2 + 1,
+            dx: Math.random() * 0.5 - 0.25,
+            dy: Math.random() * 0.5 - 0.25
+        }));
+
+        function drawLine(p1, p2) {
+            const dist = Math.hypot(p1.x - p2.x, p1.y - p2.y);
+            if (dist < 100) {
+                ctx.beginPath();
+                ctx.strokeStyle = "rgba(212, 175, 55, 0.15)";
+                ctx.moveTo(p1.x, p1.y);
+                ctx.lineTo(p2.x, p2.y);
+                ctx.stroke();
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            for (let i = 0; i < particles.length; i++) {
+                const p = particles[i];
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fillStyle = "#D4AF37";
+                ctx.fill();
+
+                p.x += p.dx;
+                p.y += p.dy;
+
+                if (p.x < 0 || p.x > canvas.width) p.dx *= -1;
+                if (p.y < 0 || p.y > canvas.height) p.dy *= -1;
+
+                for (let j = i + 1; j < particles.length; j++) {
+                    drawLine(p, particles[j]);
+                }
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+    </script>
+</body>
+
+</html>

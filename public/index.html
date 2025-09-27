@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mobility Procurement | 25+ Years Expertise</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&family=Open+Sans&display=swap"
+        rel="stylesheet">
+
+    <!-- GSAP & ScrollTrigger -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <script src="https://cdn.convostack.ai/widget.js"></script>
+    <script type="text/javascript" src="https://cdn.emailjs.com/sdk/3.2.0/email.min.js"></script>
+
+    <!-- Custom Fonts and Styling -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Open Sans', sans-serif;
+            background-color: #0A0A0A;
+            color: #f5f5f5;
+        }
+
+        h1,
+        h2,
+        h3 {
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .cta {
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .gold-text {
+            color: #D4AF37;
+        }
+    </style>
+    <style>
+        .expertise-card {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease-out;
+        }
+    
+        .expertise-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    
+        .stats-card {
+            opacity: 0;
+            scale: 0.8;
+            transition: all 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+    
+        .stats-card.visible {
+            opacity: 1;
+            scale: 1;
+        }
+    </style>
+    <style>
+        .hover-card {
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+        }
+    
+        .hover-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.3);
+        }
+    </style>
+
+    <style>
+        .custom-cursor {
+            position: fixed;
+            width: 24px;
+            height: 24px;
+            background: rgba(212, 175, 55, 0.3);
+            border: 2px solid #D4AF37;
+            border-radius: 50%;
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            transition:
+                width 0.3s ease,
+                height 0.3s ease,
+                background 0.3s ease;
+            z-index: 9999;
+        }
+    
+        .cursor-inner {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: #D4AF37;
+            border-radius: 50%;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            transition: transform 0.15s ease;
+        }
+    
+        .cursor-active {
+            width: 40px;
+            height: 40px;
+            background: rgba(212, 175, 55, 0.2);
+        }
+    
+        .cursor-click {
+            transform: scale(0.8);
+        }
+    </style>
+    <style>
+        #contactModal {
+            transition: opacity 0.3s ease;
+        }
+    
+        #contactModal>div {
+            transform: scale(0.95);
+            transition: transform 0.3s ease;
+        }
+    
+        #contactModal.active {
+            opacity: 1;
+        }
+    
+        #contactModal.active>div {
+            transform: scale(1);
+        }
+    </style>
+    
+</head>
+
+<body class="flex flex-col min-h-screen">
+    <canvas id="bgCanvas" class="fixed top-0 left-0 w-full h-full z-0 pointer-events-none"></canvas>
+
+    <div class="custom-cursor">
+        <div class="cursor-inner"></div>
+    </div>
+<div id="contactModal" class="fixed inset-0 bg-black/50 hidden z-[9999]">
+    <div class="flex items-center justify-center min-h-screen">
+        <div class="bg-[#1A1A1A] rounded-xl p-8 max-w-md w-full mx-4 relative">
+            <button onclick="closeModal()" class="absolute top-4 right-4 text-gray-400 hover:text-[#D4AF37]">
+                &times;
+            </button>
+            <h3 class="text-2xl font-bold gold-text mb-6">Optimize Your Strategy</h3>
+            <form id="procurementForm" class="space-y-4">
+                <div>
+                    <label class="block text-gray-300 mb-2">Full Name</label>
+                    <input type="text" name="name" required
+                        class="w-full bg-[#0A0A0A] rounded-lg px-4 py-2 text-white focus:ring-2 focus:ring-[#D4AF37]">
+                </div>
+                <div>
+                    <label class="block text-gray-300 mb-2">Company</label>
+                    <input type="text" name="company" required
+                        class="w-full bg-[#0A0A0A] rounded-lg px-4 py-2 text-white">
+                </div>
+                <div>
+                    <label class="block text-gray-300 mb-2">Email</label>
+                    <input type="email" name="email" required
+                        class="w-full bg-[#0A0A0A] rounded-lg px-4 py-2 text-white">
+                </div>
+                <div>
+                    <label class="block text-gray-300 mb-2">Phone</label>
+                    <input type="tel" name="phone" class="w-full bg-[#0A0A0A] rounded-lg px-4 py-2 text-white">
+                </div>
+                <div>
+                    <label class="block text-gray-300 mb-2">Requirements</label>
+                    <textarea name="message" rows="4"
+                        class="w-full bg-[#0A0A0A] rounded-lg px-4 py-2 text-white"></textarea>
+                </div>
+                <button type="submit"
+                    class="w-full bg-[#D4AF37] text-black py-3 rounded-lg hover:bg-[#FFD700] transition">
+                    Submit Strategy Request
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+    <!-- Hero Section -->
+<section class="relative h-screen overflow-hidden" id="home">
+    <section class="relative h-screen overflow-hidden">
+        <!-- Background Video -->
+        <video autoplay muted loop playsinline class="absolute w-full h-full object-cover z-0">
+            <source src="./wbg.mp4" type="video/mp4" />
+            Your browser does not support the video tag.
+        </video>
+
+        <!-- Overlay Content -->
+        <div
+            class="absolute inset-0 bg-black bg-opacity-70 z-10 flex flex-col justify-center items-center text-center px-4">
+            <h1 class="text-4xl md:text-5xl font-bold mb-4" id="main-heading">
+                Powering Mobility Procurement for
+                <span class="gold-text">
+                    <span id="countup" data-count="25">0</span>+
+                </span> Years
+            </h1>
+            <p class="text-lg md:text-xl mb-6">Streamlined sourcing solutions from automotive pioneers</p>
+            <div class="flex gap-4 flex-wrap justify-center">
+                <button class="cta bg-[#D4AF37] text-black py-3 px-6 rounded hover:bg-[#FFD700] transition">
+                    Optimize Your Procurement Strategy →
+                </button>
+             
+        
+                <!-- Add this button next to the existing ones -->
+                <button onclick="window.location.href='marketplace.html'"
+                    class="cta border border-[#D4AF37] text-[#D4AF37] py-3 px-6 rounded hover:bg-[#D4AF37] hover:text-black transition">
+                    Visit Marketplace
+                </button>
+
+            </div>
+        </div>
+    </section>
+</section>
+    <section class="min-h-screen bg-[#0A0A0A] py-20 px-4 md:px-8">
+    <div class="max-w-7xl mx-auto space-y-16">
+<section class="min-h-screen bg-[#0A0A0A] py-20 px-4 md:px-8" id="expertise">
+<section class="min-h-screen bg-[#0A0A0A] py-20 px-4 md:px-8">
+    <div class="max-w-7xl mx-auto space-y-12">
+        <h2 class="text-4xl md:text-5xl font-bold gold-text text-center mb-8">
+            Deep-Rooted Expertise
+        </h2>
+
+        <div class="max-w-4xl mx-auto space-y-8">
+            <p class="text-lg text-gray-300 text-center leading-relaxed">
+                Forged through 25+ years at the helm of Hero MotoCorp's global supply chain operations, our team brings
+            </p>
+
+            <div class="grid md:grid-cols-2 gap-6">
+                <!-- Global Supply Network -->
+                <div class="hover-card bg-[#1A1A1A] p-6 rounded-xl border-l-4 border-[#D4AF37]">
+                    <h3 class="gold-text text-2xl font-bold mb-3">Global Supply Network</h3>
+                    <p class="text-gray-300">Strategic vendor development across 15+ countries</p>
+                </div>
+
+                <!-- Integrated Operations -->
+                <div class="hover-card bg-[#1A1A1A] p-6 rounded-xl border-l-4 border-[#D4AF37]">
+                    <h3 class="gold-text text-2xl font-bold mb-3">Integrated Operations</h3>
+                    <p class="text-gray-300">Cross-functional integration of procurement, engineering, and quality assurance</p>
+                </div>
+
+                <!-- AI-Powered Forecasting -->
+                <div class="hover-card bg-[#1A1A1A] p-6 rounded-xl border-l-4 border-[#D4AF37]">
+                    <h3 class="gold-text text-2xl font-bold mb-3">EV Ecosystem Developmen</h3>
+                    <p class="text-gray-300">End-to-end sourcing solutions for battery tech and charging infrastructure</p>
+                </div>
+
+                <!-- Sustainable Sourcing -->
+                <div class="hover-card bg-[#1A1A1A] p-6 rounded-xl border-l-4 border-[#D4AF37]">
+                    <h3 class="gold-text text-2xl font-bold mb-3">Sustainable Sourcing</h3>
+                    <p class="text-gray-300">40% carbon footprint reduction across 200+ suppliers</p>
+                </div>
+            </div>
+
+            <!-- Stats Card -->
+            <div class="hover-card mt-12 bg-[#1A1A1A] p-6 rounded-xl text-center">
+                <p class="gold-text text-xl font-semibold">
+                    $2.8B in cumulative cost optimizations<br>
+                    <span class="text-gray-300 text-lg">through 8 global procurement hubs and 50+ Tier-1 alliances</span>
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Clients Section -->
+<section class="min-h-screen bg-[#D4AF37] py-20 px-4 md:px-8" id="clients">
+<section class="min-h-screen bg-[#D4AF37] py-20 px-4 md:px-8">
+    <div class="max-w-7xl mx-auto space-y-12 text-black">
+        <div class="text-center space-y-4">
+            <h2 class="text-4xl md:text-5xl font-bold">Serving Leading Clients Across Industries</h2>
+            <p class="text-xl">Trusted Partners in Mobility Innovation</p>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-8">
+            <!-- Client Cards -->
+            <div class="hover-card bg-white p-8 rounded-2xl shadow-xl">
+                <h3 class="text-2xl font-bold mb-4">Baxy Ltd.</h3>
+                <p class="text-gray-800">
+                    A leading automotive component manufacturer specializing in precision engineering.
+                    We support their global operations with:
+                </p>
+                <ul class="mt-4 space-y-2 pl-4 list-disc text-[#D4AF37]">
+                    <li class="text-gray-800">High-quality alloy sourcing</li>
+                    <li class="text-gray-800">Just-in-time delivery systems</li>
+                    <li class="text-gray-800">Quality assurance protocols</li>
+                </ul>
+            </div>
+
+            <div class="hover-card bg-white p-8 rounded-2xl shadow-xl">
+                <h3 class="text-2xl font-bold mb-4">Continental Engine Pvt. Ltd.</h3>
+                <p class="text-gray-800">
+                    Major powertrain solutions provider utilizing our:
+                </p>
+                <ul class="mt-4 space-y-2 pl-4 list-disc text-[#D4AF37]">
+                    <li class="text-gray-800">Global bearing & seal network</li>
+                    <li class="text-gray-800">Inventory optimization systems</li>
+                    <li class="text-gray-800">Cost-effective logistics</li>
+                </ul>
+            </div>
+
+            <div class="hover-card bg-white p-8 rounded-2xl shadow-xl">
+                <h3 class="text-2xl font-bold mb-4">Dynatech Controls</h3>
+                <p class="text-gray-800">
+                    Automation specialists leveraging our expertise in:
+                </p>
+                <ul class="mt-4 space-y-2 pl-4 list-disc text-[#D4AF37]">
+                    <li class="text-gray-800">Industrial sensor procurement</li>
+                    <li class="text-gray-800">Custom component sourcing</li>
+                    <li class="text-gray-800">Technical partnership programs</li>
+                </ul>
+            </div>
+
+            <div class="hover-card bg-white p-8 rounded-2xl shadow-xl">
+                <h3 class="text-2xl font-bold mb-4">Kinetic Green Energy</h3>
+                <p class="text-gray-800">
+                    EV pioneers utilizing our sustainable solutions:
+                </p>
+                <ul class="mt-4 space-y-2 pl-4 list-disc text-[#D4AF37]">
+                    <li class="text-gray-800">Battery cell sourcing</li>
+                    <li class="text-gray-800">Lightweight material networks</li>
+                    <li class="text-gray-800">Circular supply chains</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Electrical Suppliers Section -->
+        <div class="mt-20 text-center">
+            <h3 class="text-3xl font-bold mb-8">Electrical Supplies: A Range of Trusted Brands</h3>
+            <div class="grid md:grid-cols-3 gap-6">
+                <div class="hover-card bg-white p-6 rounded-xl">
+                    <h4 class=" text-xl font-bold mb-2">ABB</h4>
+                    <p class="text-gray-800">Powering smart factories with industrial automation solutions</p>
+                </div>
+                <div class="hover-card bg-white p-6 rounded-xl">
+                    <h4 class="text-xl font-bold mb-2">Schneider</h4>
+                    <p class="text-gray-800">Energy management systems for sustainable operations</p>
+                </div>
+                <div class="hover-card bg-white p-6 rounded-xl">
+                    <h4 class="text-xl font-bold mb-2">Siemens</h4>
+                    <p class="text-gray-800">Digital enterprise solutions driving Industry 4.0</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</section>
+<!-- Our Location Section -->
+<section class="bg-[#0A0A0A] py-20 px-4 md:px-8" id="location">
+    <div class="max-w-5xl mx-auto text-center space-y-8">
+        <h2 class="text-4xl md:text-5xl font-bold gold-text">Our Location</h2>
+        <p class="text-lg text-gray-300">Visit us or reach out for a detailed address and directions.</p>
+
+        <div class="hover-card flex justify-center">
+            <iframe
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d473879.1052638289!2d76.46935072725418!3d28.64265462724936!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x390cfd5b347eb62d%3A0x37205b715389640!2sDelhi!5e1!3m2!1sen!2sin!4v1744374291349!5m2!1sen!2sin"
+                width="100%" height="450" style="border:0; border-radius: 12px;" allowfullscreen="" loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade" class="shadow-xl">
+            </iframe>
+        </div>
+    </div>
+</section>
+
+<!-- Footer Section -->
+<!-- footer.html -->
+<footer class="bg-[#1A1A1A] text-gray-300 py-10 px-4 md:px-8 mt-auto">
+    <div class="max-w-7xl mx-auto grid md:grid-cols-3 gap-8 text-center md:text-left">
+        <!-- Same content as before -->
+        <div>
+            <h4 class="text-xl font-bold text-[#D4AF37] mb-4">About Us</h4>
+            <p>With 25+ years in mobility procurement, we offer streamlined solutions and strategic partnerships to
+                drive innovation and efficiency across industries.</p>
+        </div>
+        <div>
+            <h4 class="text-xl font-bold text-[#D4AF37] mb-4">Quick Links</h4>
+            <ul class="space-y-2">
+                <li><a href="#home" class="hover:text-[#D4AF37] transition">Home</a></li>
+                <li><a href="marketplace.html" class="hover:text-[#D4AF37] transition">Marketplace</a></li>
+                <li><a href="#clients" class="hover:text-[#D4AF37] transition">Clients</a></li>
+                <li><a href="#location" class="hover:text-[#D4AF37] transition">Location</a></li>
+            </ul>
+        </div>
+        <div>
+            <h4 class="text-xl font-bold text-[#D4AF37] mb-4">Contact</h4>
+            <p>Email: <a href="mailto:info@example.com" class="text-[#D4AF37] hover:underline">newmobilitee54@gmail.com</a></p>
+            <p>Phone: <a href="tel:+919667436311" class="text-[#D4AF37] hover:underline">+91 9213187118</a></p>
+            <p>Location: Delhi, India</p>
+        </div>
+    </div>
+    <div class="border-t border-gray-700 mt-10 pt-6 text-center text-sm text-gray-400">
+        © <span id="currentYear"></span>The New Mobility Company. All rights reserved.
+    </div>
+</footer>
+
+    <!-- Custom JS -->
+    <script src="scripts/main.js"></script>
+    <script>
+       
+
+        const canvas = document.getElementById("bgCanvas");
+        const ctx = canvas.getContext("2d");
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        window.addEventListener("resize", resizeCanvas);
+        resizeCanvas();
+
+        const particles = Array.from({ length: 70 }, () => ({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            r: Math.random() * 2 + 1,
+            dx: Math.random() * 0.5 - 0.25,
+            dy: Math.random() * 0.5 - 0.25
+        }));
+
+        function drawLine(p1, p2) {
+            const dist = Math.hypot(p1.x - p2.x, p1.y - p2.y);
+            if (dist < 100) {
+                ctx.beginPath();
+                ctx.strokeStyle = "rgba(212, 175, 55, 0.2)";
+                ctx.moveTo(p1.x, p1.y);
+                ctx.lineTo(p2.x, p2.y);
+                ctx.stroke();
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particles.length; i++) {
+                const p = particles[i];
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fillStyle = "#D4AF37";
+                ctx.fill();
+
+                p.x += p.dx;
+                p.y += p.dy;
+
+                if (p.x < 0 || p.x > canvas.width) p.dx *= -1;
+                if (p.y < 0 || p.y > canvas.height) p.dy *= -1;
+
+                for (let j = i + 1; j < particles.length; j++) {
+                    drawLine(p, particles[j]);
+                }
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+    function doPost(e) {
+            var rawData = e.postData.contents;
+            var decoded = decodeURIComponent(rawData);
+            var params = {};
+            decoded.split("&").forEach(function (pair) {
+                var [key, value] = pair.split("=");
+                params[key] = value.replace(/\+/g, " ");
+            });
+
+            MailApp.sendEmail({
+                to: "newmobilitee54@gmail.com",
+                subject: "New Strategy Request",
+                htmlBody: `
+      <p><strong>Name:</strong> ${params.name}</p>
+      <p><strong>Company:</strong> ${params.company}</p>
+      <p><strong>Email:</strong> ${params.email}</p>
+      <p><strong>Phone:</strong> ${params.phone}</p>
+      <p><strong>Requirements:</strong><br>${params.message}</p>
+    `
+            });
+
+            return ContentService.createTextOutput("Success");
+        }
+
+
+    </script>
+    <script src="https://cdn.emailjs.com/dist/email.min.js"></script>
+    
+
+</body>
+
+</html>
